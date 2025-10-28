@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kundalik Reja</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(to right, #f9f9f9, #e0f7fa);
+      color: #333;
+      margin: 0;
+      padding: 0;
+      transition: 0.5s;
+    }
+    .app {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #00796b;
+    }
+    #day-type {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #e0f2f1;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+    .task.done {
+      background: #c8e6c9;
+      text-decoration: line-through;
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #00796b;
+      color: white;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #004d40;
+    }
+    .dark {
+      background: #263238;
+      color: white;
+    }
+    .dark .task {
+      background: #37474f;
+    }
+    .dark .task.done {
+      background: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>📅 Kundalik Reja</h1>
+    <p id="day-type"></p>
+
+    <div id="schedule"></div>
+
+    <div class="controls">
+      <button id="clear">♻️ Tozalash</button>
+      <button id="theme">🌙 Tema</button>
+    </div>
+  </div>
+
+  <script>
+    const scheduleBox = document.getElementById("schedule");
+    const dayTypeText = document.getElementById("day-type");
+    const clearBtn = document.getElementById("clear");
+    const themeBtn = document.getElementById("theme");
+
+    const date = new Date();
+    const day = date.getDate();
+    const isEven = day % 2 === 0;
+
+    dayTypeText.textContent = isEven ? "🔹 Bugun JUFT kun" : "🔸 Bugun TOQ kun";
+
+    const toq = [
+      "04:00 — 07:00: Ibodat",
+      "07:00 — 08:00: Choy ichish",
+      "08:00 — 12:00: O‘qish",
+      "12:10 — 13:30: Namoz va abet",
+      "14:00 — 16:00: Ingliz tili darsi",
+      "16:10 — 17:00: Dam olish",
+      "17:00 — 18:00: Ovqat qilish",
+      "18:00 — 19:00: Ovqatlanish",
+      "19:00 — 19:30: Namoz",
+      "19:30 — 20:30: Dars qilish",
+      "20:30 — 21:40: Mashg‘ulot",
+      "22:00 — 23:40: Kod yozish"
+    ];
+
+    const juft = [...toq];
+    juft[4] = "16:00 — 18:00: IT darsi";
+
+    const tasks = isEven ? juft : toq;
+
+    tasks.forEach((task, index) => {
+      const div = document.createElement("div");
+      div.className = "task";
+      div.textContent = task;
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+
+      if (localStorage.getItem("task" + index) === "true") {
+        div.classList.add("done");
+        check.checked = true;
+      }
+
+      check.addEventListener("change", () => {
+        div.classList.toggle("done");
+        localStorage.setItem("task" + index, check.checked);
+      });
+
+      div.appendChild(check);
+      scheduleBox.appendChild(div);
+    });
+
+    // 🔁 Tozalash tugmasi
+    clearBtn.onclick = () => {
+      localStorage.clear();
+      location.reload();
+    };
+
+    // 🌙 Tema almashtirish
+    themeBtn.onclick = () => {
+      document.body.classList.toggle("dark");
+      themeBtn.textContent = document.body.classList.contains("dark")
+        ? "☀️ Tema"
+        : "🌙 Tema";
+    };
+  </script>
+</body>
+</html>
