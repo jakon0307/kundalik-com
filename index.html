@@ -1,217 +1,541 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kundalik Reja</title>
-  <style>
-    body {
-      font-family: "Poppins", sans-serif;
-      background: linear-gradient(to right, #f9f9f9, #e0f7fa);
-      color: #333;
-      margin: 0;
-      padding: 0;
-      transition: 0.5s;
-    }
-    .app {
-      max-width: 650px;
-      margin: 40px auto;
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 0 15px rgba(0,0,0,0.1);
-      padding: 20px;
-    }
-    h1 {
-      text-align: center;
-      color: #00796b;
-    }
-    #day-type {
-      text-align: center;
-      font-weight: bold;
-      margin-bottom: 20px;
-    }
-    .task {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #e0f2f1;
-      margin: 10px 0;
-      padding: 10px;
-      border-radius: 10px;
-      transition: 0.3s;
-    }
-    .task.done {
-      background: #c8e6c9; /* yashil */
-      text-decoration: line-through;
-    }
-    .task.expired {
-      background: #ffcdd2; /* qizil */
-    }
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 20px;
-    }
-    button {
-      border: none;
-      padding: 10px 20px;
-      border-radius: 10px;
-      cursor: pointer;
-      background: #00796b;
-      color: white;
-      font-weight: bold;
-      transition: 0.3s;
-    }
-    button:hover {
-      background: #004d40;
-    }
-    .dark {
-      background: #263238;
-      color: white;
-    }
-    .dark .task {
-      background: #37474f;
-    }
-    .dark .task.done {
-      background: #2e7d32;
-    }
-    #summary {
-      margin-top: 25px;
-      background: #f1f8e9;
-      border-radius: 10px;
-      padding: 15px;
-    }
-    #summary h3 {
-      margin-top: 0;
-      color: #00796b;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kundalik Reja — Pro+</title>
+<style>
+  :root{
+    --accent:#2b90ff;
+    --card:#ffffffcc;
+    --muted:#6b7280;
+    --glass:rgba(255,255,255,0.75);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Segoe UI,Arial;}
+  body,html{height:100%;}
+  body{
+    background:linear-gradient(120deg,#ffecd2,#fcb69f 30%,#c4feff 60%,#f0f7ff 100%);
+    background-size:300% 300%;
+    animation:bgmove 10s ease infinite;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  @keyframes bgmove{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+
+  /* LOGIN */
+  .login-card{
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    padding:40px;
+    border-radius:20px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.15);
+    width:360px;
+    text-align:center;
+  }
+  .login-card h1{color:#064c8c;font-size:24px;margin-bottom:18px;}
+  .login-card input{
+    width:100%;padding:12px 14px;border:1px solid #ccc;border-radius:10px;
+    margin-top:10px;outline:none;font-size:15px;
+  }
+  .login-card button{
+    margin-top:16px;padding:12px;width:100%;
+    background:var(--accent);border:none;border-radius:10px;
+    color:#fff;font-weight:600;font-size:16px;cursor:pointer;transition:0.3s;
+  }
+  .login-card button:hover{background:#1d6bd6;}
+  .login-error{color:#d32f2f;margin-top:10px;display:none}
+
+  /* MAIN */
+  .main{display:none;flex-direction:column;min-height:100vh;width:100%;max-width:1100px;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7b61ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(43,144,255,0.25)}
+  h1{margin:0;font-size:22px;color:#064c8c}
+  .top-panels{display:flex;gap:20px;flex-wrap:wrap;margin-top:0;}
+  .panel{background:var(--glass);backdrop-filter: blur(6px);padding:14px 18px;border-radius:14px;min-width:160px;box-shadow:0 4px 18px rgba(0,0,0,0.06);cursor:pointer;transition:0.3s;}
+  .panel:hover{transform:translateY(-5px)}
+  .panel h3{margin:0;font-size:13px;color:var(--muted)}
+  .panel p{margin:6px 0 0 0;font-size:18px;font-weight:700;color:#08306b}
+
+  /* week buttons with 40px spacing */
+  #weekSection{margin-top:20px}
+  .week-row{display:flex;flex-wrap:wrap;gap:40px;margin-top:10px;justify-content:center;padding:20px 10px;}
+  .day-btn{flex:1 1 180px;padding:20px;border-radius:12px;background:var(--card);cursor:pointer;border:1px solid rgba(10,10,10,0.04);text-align:center;box-shadow:0 6px 18px rgba(9,30,66,0.06)}
+  .day-btn:hover{transform:translateY(-5px);transition:all .18s ease}
+  .day-btn .name{font-weight:700;color:#12386a;font-size:18px;}
+  .day-btn .sub{font-size:13px;color:var(--muted);margin-top:6px;}
+
+  /* day view */
+  .day-view{display:none;margin-top:18px;background:var(--card);border-radius:12px;padding:18px;box-shadow:0 10px 30px rgba(5,20,60,0.07)}
+  .back-btn{background:#fff;border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:8px;cursor:pointer}
+  .day-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .tasks{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+  .task{
+    display:flex;align-items:center;gap:12px;justify-content:space-between;
+    padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#f7fbff);
+    border:1px solid rgba(11,19,40,0.03);
+  }
+  .task .left{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .time{font-weight:700;color:#2a4f7c;min-width:120px}
+  .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0b2d4a}
+  .mavzu{flex:1;min-width:160px;padding:8px;border-radius:8px;border:1px solid #e6eefb;background:#fbfdff;margin-left:12px}
+  .mavzu:disabled{background:#f2f2f2}
+  .task .right{display:flex;gap:10px;align-items:center}
+  .task.done{background:linear-gradient(180deg,#eaf7ee,#dff3df);text-decoration:line-through}
+  .task.expired{background:linear-gradient(180deg,#ffecec,#ffdede);opacity:0.95}
+  .ball-badge{padding:6px 8px;border-radius:8px;background:#fff;border:1px solid rgba(0,0,0,0.05);font-weight:700}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:30}
+  .modal{background:#fff;padding:18px;border-radius:12px;width:360px;max-height:80vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+  .modal h2{margin:0 0 8px 0;color:#08306b}
+  .modal textarea{width:100%;height:90px;padding:10px;border:1px solid #e6eefb;border-radius:8px}
+  .modal .row{display:flex;gap:8px;margin-top:8px}
+  .modal .btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+  .modal .close{background:#ccc;color:#000}
+
+  .small-muted{font-size:13px;color:var(--muted);margin-top:6px}
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
+</style>
 </head>
 <body>
-  <div class="app">
-    <h1>📅 Kundalik Reja</h1>
-    <p id="day-type"></p>
 
-    <div id="schedule"></div>
+<!-- LOGIN -->
+<div class="login-card" id="loginCard">
+  <h1>🔐 Saytga kirish</h1>
+  <input type="text" id="username" placeholder="Foydalanuvchi nomi (masalan: Amirbek)" />
+  <input type="password" id="password" placeholder="Parol" />
+  <button onclick="login()">Kirish</button>
+  <div id="loginError" class="login-error">❌ Parol noto‘g‘ri yoki foydalanuvchi yo‘q!</div>
+</div>
 
-    <div class="controls">
-      <button id="clear">♻️ Tozalash</button>
-      <button id="theme">🌙 Tema</button>
+<!-- MAIN -->
+<div class="main" id="mainPage" style="display:none">
+  <header>
+    <div class="brand">
+      <div class="logo">KR</div>
+      <div>
+        <h1>Kundalik Reja — Pro+</h1>
+        <div style="font-size:13px;color:var(--muted)">Haftalik reja va mavzular</div>
+      </div>
     </div>
+    <div style="text-align:right">
+      <div style="font-weight:700">👋 <span id="userDisplay"></span></div>
+      <div style="font-size:13px;color:var(--muted)">Bugun: <span id="todayLabel"></span></div>
+    </div>
+  </header>
 
-    <div id="summary"></div>
+  <div class="top-panels">
+    <div class="panel" onclick="openModal('topicsModal')"><h3>Mavzular</h3><p id="topicsCount">0 ta</p></div>
+    <div class="panel" onclick="openModal('weekReport')"><h3>Haftalik hisobot</h3><p id="weekScore">0</p></div>
+    <div class="panel" onclick="openModal('monthReport')"><h3>Oylik hisobot</h3><p id="monthScore">0</p></div>
   </div>
 
-  <script>
-    const scheduleBox = document.getElementById("schedule");
-    const dayTypeText = document.getElementById("day-type");
-    const clearBtn = document.getElementById("clear");
-    const themeBtn = document.getElementById("theme");
-    const summaryBox = document.getElementById("summary");
+  <section id="weekSection">
+    <div class="week-row" id="weekRow"></div>
+  </section>
 
-    const date = new Date();
-    const day = date.getDate();
-    const isEven = day % 2 === 0;
+  <section id="dayView" class="day-view">
+    <div class="day-title">
+      <button class="back-btn" id="backToWeek">◀️ Qaytish</button>
+      <div style="text-align:right">
+        <div id="dayHeading" style="font-weight:800;font-size:18px"></div>
+        <div id="daySub" style="font-size:13px;color:var(--muted)"></div>
+      </div>
+    </div>
 
-    dayTypeText.textContent = isEven ? "🔹 Bugun JUFT kun" : "🔸 Bugun TOQ kun";
+    <div class="tasks" id="tasksContainer"></div>
 
-    // Bitta umumiy ro'yxat, faqat 5-band (dars) toq/juftga qarab o'zgaradi
-    const baseSchedule = [
-      "04:00 — 07:00: Ibodat",
-      "07:00 — 08:00: Choy ichish",
-      "08:00 — 12:00: O‘qish",
-      "12:10 — 13:30: Namoz va abet",
-      isEven ? "16:00 — 18:00: IT darsi" : "14:00 — 16:00: Ingliz tili darsi",
-      "16:10 — 17:00: Dam olish",
-      "17:00 — 18:00: Ovqat qilish",
-      "18:00 — 19:00: Ovqatlanish",
-      "19:00 — 19:30: Namoz",
-      "19:30 — 20:30: Dars qilish",
-      "20:30 — 21:40: Mashg‘ulot",
-      "22:00 — 23:40: Kod yozish"
-    ];
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+      <div class="small-muted">Kunlik ball</div>
+      <div style="font-weight:800" id="dayScore">0</div>
+    </div>
+  </section>
 
-    function parseTime(str) {
-      const [hour, min] = str.split(":").map(Number);
-      return hour * 60 + min; // minutda
+  <footer>© Kundalik Reja — lokal demo</footer>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="topicsModal">
+  <div class="modal">
+    <h2>📘 Mavzular</h2>
+    <textarea id="topicText" placeholder="Bugun yoki dars davomida o‘tilgan mavzuni yozing..."></textarea>
+    <div class="row">
+      <button class="btn" onclick="addTopic()">Saqlash</button>
+      <button class="btn close" onclick="closeModal('topicsModal')">Yopish</button>
+    </div>
+    <div style="margin-top:12px"><strong>Ro‘yxat:</strong></div>
+    <ul id="topicList" style="margin-top:8px;padding-left:18px"></ul>
+  </div>
+</div>
+
+<div class="modal-bg" id="weekReport">
+  <div class="modal">
+    <h2>📅 Haftalik hisobot</h2>
+    <div id="weekSummary">Hisobot mavjud emas</div>
+    <div style="margin-top:12px" class="small-muted">Hisobot — shu hafta uchun saqlangan ma'lumotlardan olinadi.</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="closeModal('weekReport')">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="monthReport">
+  <div class="modal">
+    <h2>📆 Oylik hisobot</h2>
+    <div id="monthSummary">Hisobot mavjud emas</div>
+    <div style="margin-top:12px" class="small-muted">Hisobot — oyning boshidan hozirgi kungacha bo‘lgan ma'lumotlarga asoslanadi.</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="closeModal('monthReport')">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ----------------------
+  STORAGE KEY RULES:
+  - tasks per user: kr_tasks_<username>  -> { dushanba: [ {mavzu,done,ts}, ... ], ... }
+  - topics per user: kr_topics_<username> -> [ {text, ts}, ... ]
+------------------------*/
+function saveJSON(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function readJSON(k,def){const v=localStorage.getItem(k);return v?JSON.parse(v):def}
+
+const baseSchedule=[
+  { time:"04:00 — 07:00", title:"Ibodat" },
+  { time:"07:00 — 08:00", title:"Choy ichish" },
+  { time:"08:00 — 12:00", title:"O‘qish" },
+  { time:"12:10 — 13:30", title:"Namoz va abet" },
+  { time:"", title:"" }, // index 4 will be set based on parity
+  { time:"16:10 — 17:00", title:"Dam olish" },
+  { time:"17:00 — 18:00", title:"Ovqat qilish" },
+  { time:"18:00 — 19:00", title:"Ovqatlanish" },
+  { time:"19:00 — 19:30", title:"Namoz" },
+  { time:"19:30 — 20:30", title:"Dars qilish" },
+  { time:"20:30 — 21:40", title:"Mashg‘ulot" },
+  { time:"22:00 — 23:40", title:"Kod yozish" }
+];
+const days=["dushanba","seshanba","chorshanba","payshanba","juma","shanba","yakshanba"];
+const dayLabels={"dushanba":"Dushanba","seshanba":"Seshanba","chorshanba":"Chorshanba","payshanba":"Payshanba","juma":"Juma","shanba":"Shanba","yakshanba":"Yakshanba"};
+
+const loginCard=document.getElementById('loginCard');
+const mainPage=document.getElementById('mainPage');
+const userDisplay=document.getElementById('userDisplay');
+const todayLabel=document.getElementById('todayLabel');
+
+const weekRow=document.getElementById('weekRow');
+const weekSection=document.getElementById('weekSection');
+const dayView=document.getElementById('dayView');
+const tasksContainer=document.getElementById('tasksContainer');
+const dayHeading=document.getElementById('dayHeading');
+const daySub=document.getElementById('daySub');
+const dayScoreEl=document.getElementById('dayScore');
+const backToWeek=document.getElementById('backToWeek');
+
+const topicsCountEl=document.getElementById('topicsCount');
+const topicsModal=document.getElementById('topicsModal');
+const topicListEl=document.getElementById('topicList');
+const weekSummaryEl=document.getElementById('weekSummary');
+const monthSummaryEl=document.getElementById('monthSummary');
+const weekScoreEl=document.getElementById('weekScore');
+const monthScoreEl=document.getElementById('monthScore');
+
+let currentUser = null;
+let currentDay = null;
+
+/* show today label */
+(function(){
+  const now=new Date();
+  const idx=(now.getDay()+6)%7; // 0=Mon
+  todayLabel.textContent = dayLabels[days[idx]] || '';
+})();
+
+/* LOGIN */
+function login(){
+  const name=document.getElementById('username').value.trim();
+  const pass=document.getElementById('password').value;
+  const err=document.getElementById('loginError');
+  if(pass!=="Amirbek1426" || !name){
+    err.style.display='block'; return;
+  }
+  err.style.display='none';
+  currentUser = name;
+  userDisplay.textContent = name;
+  loginCard.style.display='none';
+  mainPage.style.display='block';
+  ensureUserStorage();
+  createWeekButtons();
+  updateTopPanels();
+}
+
+/* ensure user's storage keys exist */
+function ensureUserStorage(){
+  const k='kr_tasks_'+currentUser;
+  if(!localStorage.getItem(k)){
+    const init = {};
+    days.forEach(d => init[d] = Array(baseSchedule.length).fill(null).map(_=>({mavzu:'',done:false,ts:0})));
+    saveJSON(k, init);
+  }
+  const kt='kr_topics_'+currentUser;
+  if(!localStorage.getItem(kt)) saveJSON(kt, []);
+}
+
+/* week buttons */
+function createWeekButtons(){
+  weekRow.innerHTML='';
+  days.forEach(d=>{
+    const btn=document.createElement('div');
+    btn.className='day-btn';
+    btn.innerHTML = `<div class="name">${dayLabels[d]}</div><div class="sub">Bosish uchun ochish</div>`;
+    btn.onclick = ()=> openDay(d);
+    weekRow.appendChild(btn);
+  });
+}
+
+/* open day */
+backToWeek.onclick = ()=>{
+  dayView.style.display='none';
+  weekSection.style.display='block';
+  updateTopPanels();
+};
+
+function isEvenDay(date){ return date.getDate()%2===0; }
+
+function openDay(dayKey){
+  currentDay = dayKey;
+  weekSection.style.display='none';
+  dayView.style.display='block';
+  const date=new Date();
+  const even=isEvenDay(date);
+  dayHeading.textContent = `${dayLabels[dayKey]} — ${even ? 'Juft kun' : 'Toq kun'}`;
+  daySub.textContent = date.toLocaleDateString();
+  buildTasksForDay(dayKey, even);
+}
+
+/* build tasks and restore saved state */
+function buildTasksForDay(dayKey, isEven){
+  tasksContainer.innerHTML='';
+  const schedule = JSON.parse(JSON.stringify(baseSchedule));
+  if(isEven){ schedule[4] = { time: "16:00 — 18:00", title: "IT darsi" }; }
+  else{ schedule[4] = { time: "14:00 — 16:00", title: "Ingliz tili darsi" }; }
+
+  const userKey = 'kr_tasks_' + currentUser;
+  const savedAll = readJSON(userKey, {});
+  const daySaved = savedAll[dayKey] || Array(schedule.length).fill(null).map(_=>({mavzu:'',done:false,ts:0}));
+
+  // compute now minute once
+  const now = new Date();
+  const nowMin = now.getHours()*60 + now.getMinutes();
+  let dayScore = 0;
+
+  schedule.forEach((item, idx)=>{
+    const task = document.createElement('div');
+    task.className = 'task';
+
+    const left = document.createElement('div'); left.className='left';
+    const timeDiv = document.createElement('div'); timeDiv.className='time'; timeDiv.textContent = item.time || '—';
+    const titleDiv = document.createElement('div'); titleDiv.className='title'; titleDiv.textContent = item.title || '—';
+    left.appendChild(timeDiv); left.appendChild(titleDiv);
+
+    const mavzuInput = document.createElement('input');
+    mavzuInput.className = 'mavzu';
+    mavzuInput.placeholder = 'Mavzu yozing...';
+    mavzuInput.value = daySaved[idx] ? (daySaved[idx].mavzu || '') : '';
+    // checkbox and badge
+    const right = document.createElement('div'); right.className='right';
+    const badge = document.createElement('div'); badge.className='ball-badge'; badge.textContent = (daySaved[idx] && daySaved[idx].done) ? '+5' : '-2';
+    const chk = document.createElement('input'); chk.type='checkbox'; chk.checked = !!(daySaved[idx] && daySaved[idx].done);
+
+    right.appendChild(badge); right.appendChild(chk);
+
+    task.appendChild(left);
+    task.appendChild(mavzuInput);
+    task.appendChild(right);
+
+    // parse times
+    let startMin = null, endMin = null;
+    const m = (item.time||'').match(/(\d{2}):(\d{2})\s*—\s*(\d{2}):(\d{2})/);
+    if(m){
+      startMin = parseInt(m[1])*60 + parseInt(m[2]);
+      endMin = parseInt(m[3])*60 + parseInt(m[4]);
     }
 
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    // disable checkbox if not started yet
+    if(startMin !== null && nowMin < startMin){
+      chk.disabled = true;
+      mavzuInput.disabled = false; // still allow writing topic even before start
+      task.classList.add('not-started');
+      // Slight visual cue
+      task.style.opacity = '0.85';
+    }
 
-    baseSchedule.forEach((task, index) => {
-      const div = document.createElement("div");
-      div.className = "task";
-      div.textContent = task;
+    // mark expired if endMin passed
+    if(endMin !== null && nowMin > endMin){
+      task.classList.add('expired');
+    }
 
-      const check = document.createElement("input");
-      check.type = "checkbox";
+    // restore done class
+    if(chk.checked) task.classList.add('done');
 
-      const match = task.match(/(\d{2}:\d{2}) — (\d{2}:\d{2})/);
-      let endMinutes = 0;
-      if (match) endMinutes = parseTime(match[2]);
-
-      // vaqt tugagan bo‘lsa
-      if (currentMinutes > endMinutes && endMinutes > 0) {
-        div.classList.add("expired");
-        check.disabled = true;
-        div.title = "⏰ Bu vazifa vaqti tugagan!";
-      }
-
-      if (localStorage.getItem("task" + index) === "true") {
-        div.classList.add("done");
-        check.checked = true;
-      }
-
-      check.addEventListener("change", () => {
-        if (check.disabled) {
-          alert("⏰ Bu vazifa vaqti o‘tib ketdi!");
-          return;
-        }
-        div.classList.toggle("done");
-        localStorage.setItem("task" + index, check.checked);
-        updateSummary();
-      });
-
-      div.appendChild(check);
-      scheduleBox.appendChild(div);
+    // events
+    mavzuInput.addEventListener('input', ()=> {
+      saveTaskField(dayKey, idx, {mavzu: mavzuInput.value});
+      // also add to topic log when user types something (but avoid duplicates)
+      if(mavzuInput.value.trim() !== '') addTopicLog({text: mavzuInput.value.trim(), ts: Date.now(), day: dayKey, idx});
+      updateTopPanels();
     });
 
-    // Yakuniy ro'yxatni yangilovchi funksiya
-    function updateSummary() {
-      const tasks = document.querySelectorAll(".task");
-      const done = [];
-      const notDone = [];
+    chk.addEventListener('change', ()=>{
+      // re-evaluate now on click (user might have opened earlier)
+      const now2 = new Date();
+      const nowMin2 = now2.getHours()*60 + now2.getMinutes();
+      if(startMin !== null && nowMin2 < startMin){
+        alert("⏰ Bu dars hali boshlanmagan — belgilanmaydi!");
+        chk.checked = false;
+        return;
+      }
+      if(endMin !== null && nowMin2 > endMin){
+        alert("❌ Dars vaqti o‘tgan — belgilanmaydi!");
+        chk.checked = false;
+        return;
+      }
+      // toggle
+      task.classList.toggle('done', chk.checked);
+      badge.textContent = chk.checked ? '+5' : '-2';
+      saveTaskField(dayKey, idx, {done: chk.checked});
+      // update day score displayed immediately
+      if(chk.checked) dayScore += 5; else dayScore -= 2;
+      dayScoreEl.textContent = dayScore;
+      updateTopPanels();
+    });
 
-      tasks.forEach(t => {
-        if (t.classList.contains("done")) done.push(t.textContent);
-        else notDone.push(t.textContent);
-      });
+    tasksContainer.appendChild(task);
+  });
 
-      summaryBox.innerHTML = `
-        <h3>📊 Bugungi holat:</h3>
-        <p>✅ <b>Bajarilganlar:</b></p>
-        <ul>${done.map(d => `<li>${d}</li>`).join("") || "<li>Yo‘q</li>"}</ul>
-        <p>❌ <b>Bajarilmaganlar:</b></p>
-        <ul>${notDone.map(n => `<li>${n}</li>`).join("") || "<li>Yo‘q</li>"}</ul>
-      `;
-    }
+  // compute initial day score from saved
+  const arr = readJSON(userKey, {})[dayKey] || [];
+  let initScore = 0;
+  for(let i=0;i<schedule.length;i++){
+    const e = arr[i];
+    initScore += (e && e.done) ? 5 : -2;
+  }
+  dayScoreEl.textContent = initScore;
+}
 
-    updateSummary();
+/* save individual field for a task */
+function saveTaskField(dayKey, idx, data){
+  const key = 'kr_tasks_' + currentUser;
+  const saved = readJSON(key, {});
+  if(!saved[dayKey]) saved[dayKey] = Array(baseSchedule.length).fill(null).map(_=>({mavzu:'',done:false,ts:0}));
+  const entry = saved[dayKey][idx] || {mavzu:'',done:false,ts:0};
+  if(data.mavzu !== undefined) { entry.mavzu = data.mavzu; if(data.mavzu.trim() !== '') entry.ts = Date.now(); }
+  if(data.done !== undefined) entry.done = !!data.done;
+  saved[dayKey][idx] = entry;
+  saveJSON(key, saved);
+}
 
-    // 🔁 Tozalash tugmasi
-    clearBtn.onclick = () => {
-      localStorage.clear();
-      location.reload();
-    };
+/* topic log */
+function addTopicLog(item){
+  const key = 'kr_topics_' + currentUser;
+  const arr = readJSON(key, []);
+  // avoid immediate duplicates
+  const last = arr[arr.length-1];
+  if(last && last.text === item.text && last.day===item.day && last.idx===item.idx) return;
+  arr.push(item);
+  saveJSON(key, arr);
+  refreshTopicsUI();
+}
 
-    // 🌙 Tema almashtirish
-    themeBtn.onclick = () => {
-      document.body.classList.toggle("dark");
-      themeBtn.textContent = document.body.classList.contains("dark")
-        ? "☀️ Tema"
-        : "🌙 Tema";
-    };
-  </script>
+/* modal controls */
+function openModal(id){document.getElementById(id).style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+/* topics modal actions */
+function addTopic(){
+  const txt = document.getElementById('topicText').value.trim();
+  if(!txt) return;
+  const key = 'kr_topics_'+currentUser;
+  const arr = readJSON(key, []);
+  arr.push({text:txt, ts:Date.now()});
+  saveJSON(key, arr);
+  document.getElementById('topicText').value='';
+  refreshTopicsUI();
+  updateTopPanels();
+}
+function refreshTopicsUI(){
+  const key = 'kr_topics_'+currentUser;
+  const arr = readJSON(key, []);
+  topicListEl.innerHTML = '';
+  arr.slice().reverse().forEach(t => {
+    const li = document.createElement('li');
+    const d = new Date(t.ts);
+    li.textContent = `${t.text} — ${d.toLocaleDateString()} ${d.toLocaleTimeString()}`;
+    topicListEl.appendChild(li);
+  });
+}
+
+/* Reports */
+function updateTopPanels(){
+  // topics count this month
+  const topics = readJSON('kr_topics_'+currentUser, []);
+  const now = new Date();
+  const monthTopics = topics.filter(t => {
+    const d = new Date(t.ts); return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  }).length;
+  topicsCountEl.textContent = monthTopics + ' ta';
+
+  // week & month scores + done/undone
+  const saved = readJSON('kr_tasks_'+currentUser, {});
+  let weekScore = 0, done=0, undone=0, totalSlots=0;
+  days.forEach(d => {
+    const arr = saved[d] || [];
+    totalSlots += arr.length;
+    arr.forEach(e => {
+      if(e && e.done){ weekScore += 5; done++; } else { weekScore -= 2; undone++; }
+    });
+  });
+  weekScoreEl.textContent = weekScore;
+  monthScoreEl.textContent = weekScore;
+  document.getElementById('weekScore').textContent = weekScore;
+  document.getElementById('monthScore').textContent = weekScore;
+  document.getElementById('topicsCount').textContent = monthTopics + ' ta';
+
+  // weekSummary & monthSummary
+  const weekSummary = `Haftalik: ${done} bajarilgan, ${undone} bajarilmagan, ball: ${weekScore}. Mavzular (oy hok): ${monthTopics}`;
+  const monthSummary = `Oylik: jami ball: ${weekScore}, mavzular: ${monthTopics}, umumiy vazifalar: ${totalSlots}.`;
+  weekSummaryEl.textContent = weekSummary;
+  monthSummaryEl.textContent = monthSummary;
+
+  refreshTopicsUI();
+}
+
+/* addTopicLog wrapper when user types per-task mavzu */
+function addTopicLog(obj){
+  // obj: {text, ts, day, idx}
+  const key='kr_topics_'+currentUser;
+  const arr=readJSON(key,[]);
+  const last=arr.length ? arr[arr.length-1] : null;
+  if(last && last.text === obj.text && last.day===obj.day && last.idx===obj.idx) return;
+  arr.push(obj);
+  saveJSON(key,arr);
+}
+
+/* initialize when user comes back (if logged in automatically) */
+(function tryAutoLogin(){
+  // No auto-login; wait for user to enter name & pass
+})();
+
+/* open/close modals close handler */
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click', (e)=>{
+    if(e.target === bg) bg.style.display='none';
+  });
+});
+
+/* When user logs in, ensure top panels up to date (handled in login) */
+</script>
 </body>
 </html>
